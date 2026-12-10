@@ -1,9 +1,9 @@
-import Image from "next/image";
+import pokedexData from "@/data/pokedex.json";
+import type { Pokemon } from "@/types/pokemon";
+import PokedexShell from "@/components/PokedexShell";
+
+const pokedex = pokedexData as Pokemon[];
 
 export default function Home() {
-  return (
-    <main>
-      <h1>Hello world</h1>
-    </main>
-  );
+  return <PokedexShell initialPokemon={pokedex} />;
 }
