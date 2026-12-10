@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { PokemonType } from "../../types/pokemon";
 import TypeBadge from "../ui/TypeBadge";
 
@@ -43,9 +44,11 @@ export default function DetailHeader({ id, name, imageUrl, types = [] }: DetailH
       <div className="relative w-44 h-44 my-1 flex items-center justify-center group">
         <div className={`absolute inset-2 bg-linear-to-b ${glowGradient} rounded-full blur-2xl transition-all duration-500 group-hover:scale-110`} />
         
-        <img
+        <Image
           src={imageUrl}
           alt={name}
+          width={176}
+          height={176}
           className="max-w-full max-h-full object-contain drop-shadow-2xl hover:scale-105 transition-transform duration-300 relative z-10"
         />
       </div>

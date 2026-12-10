@@ -1,29 +1,43 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
+
+const THEME_EVENT = "theme-change";
+
+function subscribe(callback: () => void) {
+    window.addEventListener("storage", callback);
+    window.addEventListener(THEME_EVENT, callback);
+
+    return () => {
+        window.removeEventListener("storage", callback);
+        window.removeEventListener(THEME_EVENT, callback);
+    };
+}
+
+function getSnapshot() {
+    return localStorage.getItem("theme") === "dark";
+}
+
+function getServerSnapshot() {
+    return false;
+}
 
 export function useTheme() {
-    const [isDark, setIsDark] = useState(false);
+    const isDark = useSyncExternalStore(
+        subscribe,
+        getSnapshot,
+        getServerSnapshot
+    );
 
     useEffect(() => {
-        const savedTheme = localStorage.getItem("theme");
-        if (savedTheme === "dark") {
-            setIsDark(true);
-        }
-    }, []);
-
-    useEffect(() => {
-        const root = document.documentElement;
-        if (isDark) {
-            root.classList.add("dark");
-            localStorage.setItem("theme", "dark");
-        } else {
-            root.classList.remove("dark");
-            localStorage.setItem("theme", "light");
-        }
+        document.documentElement.classList.toggle("dark", isDark);
     }, [isDark]);
 
-    const toggleTheme = () => setIsDark((prev) => !prev);
+    const toggleTheme = () => {
+        const nextIsDark = !isDark;
+        localStorage.setItem("theme", nextIsDark ? "dark" : "light");
+        window.dispatchEvent(new Event(THEME_EVENT));
+    };
 
     return { isDark, toggleTheme };
 }

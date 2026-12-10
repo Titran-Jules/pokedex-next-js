@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { PokemonType } from "../../types/pokemon";
 
 interface TypeIconProps {
@@ -6,8 +7,15 @@ interface TypeIconProps {
 }
 
 export default function TypeIcon({ type, style }: TypeIconProps) {
-    const typeClass = type + " " + style;
+    const typeClass = [type, style].filter(Boolean).join(" ");
     return (
-        <img src={`/icons/${type}.svg`} alt={`Type: ${type}`} className={typeClass}/>
-    )
+        <Image
+            src={`/icons/${type}.svg`}
+            alt={`Type: ${type}`}
+            width={16}
+            height={16}
+            unoptimized
+            className={typeClass}
+        />
+    );
 }

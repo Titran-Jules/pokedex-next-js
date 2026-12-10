@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { ChevronRight } from "lucide-react";
 import type { EvolutionStep, Pokemon } from "../../types/pokemon";
 
@@ -44,7 +45,13 @@ export default function EvolutionChain({
               className="flex flex-col items-center group cursor-pointer"
             >
               <div className="w-12 h-12 p-1 bg-bg-elevated rounded-full border border-border group-hover:border-brand transition-colors flex items-center justify-center">
-                <img src={evo.imageUrl} alt={evo.name} className="max-w-full max-h-full object-contain" />
+                <Image
+                  src={evo.imageUrl}
+                  alt={evo.name}
+                  width={48}
+                  height={48}
+                  className="max-w-full max-h-full object-contain"
+                />
               </div>
               
               <span className="text-[10px] font-display font-semibold text-text-primary capitalize mt-1 group-hover:text-brand">

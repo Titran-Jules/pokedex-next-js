@@ -72,8 +72,7 @@ async function getWeaknesses(types: PokemonType[]): Promise<Weakness[]> {
 }
 
 async function getEvolutionChain(
-    speciesUrl: string,
-    currentId: number
+    speciesUrl: string
 ): Promise<EvolutionStep[]> {
     const species = await getJson<{ evolution_chain: { url: string } }>(speciesUrl);
     const evoData = await getJson<{
@@ -160,7 +159,7 @@ async function buildPokemon(id: number): Promise<Pokemon> {
 
     const [weaknesses, evolutionChain] = await Promise.all([
         getWeaknesses(types),
-        getEvolutionChain(`${BASE_URL}/pokemon-species/${id}`, id),
+        getEvolutionChain(`${BASE_URL}/pokemon-species/${id}`),
     ]);
 
     return {

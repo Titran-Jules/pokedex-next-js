@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { PokemonType } from "../../types/pokemon";
 import TypeBadge from "../ui/TypeBadge";
 
@@ -59,9 +60,11 @@ export default function PokemonCard({
       </span>
 
       <div className="w-16 h-16 sm:w-20 sm:h-20 my-3 flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
-        <img
+        <Image
           src={imageUrl}
           alt={name}
+          width={80}
+          height={80}
           loading="lazy"
           className="max-w-full max-h-full object-contain drop-shadow-md"
         />
