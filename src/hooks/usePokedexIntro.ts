@@ -13,6 +13,14 @@ function subscribe(callback: () => void) {
   };
 }
 
+function persistIntroSeen() {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, "1");
+  } catch {
+    return;
+  }
+}
+
 function getSnapshot() {
   try {
     return sessionStorage.getItem(STORAGE_KEY) === "1";
@@ -33,12 +41,7 @@ export function usePokedexIntro() {
   );
 
   const markIntroAsSeen = useCallback(() => {
-    try {
-      sessionStorage.setItem(STORAGE_KEY, "1");
-    } catch {
-      // Ignore storage failures: the snapshot still reports the intro as seen.
-    }
-
+    persistIntroSeen();
     window.dispatchEvent(new Event(CHANGE_EVENT));
   }, []);
 

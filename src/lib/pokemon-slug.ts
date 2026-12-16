@@ -1,11 +1,3 @@
-/**
- * Builds a stable, URL-safe slug from a Pokémon name.
- *
- * Examples:
- * - "Charizard" -> "charizard"
- * - "Mr Mime" -> "mr-mime"
- * - "Nidoran F" -> "nidoran-f"
- */
 export function pokemonSlug(name: string): string {
   return name
     .normalize("NFD")
