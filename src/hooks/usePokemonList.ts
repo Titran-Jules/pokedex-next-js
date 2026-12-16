@@ -6,11 +6,18 @@ export type SortOption = "id-asc" | "id-desc" | "name-asc" | "name-desc" | "stat
 export interface UsePokemonListOption {
     initialList: Pokemon[];
     initialSort?: SortOption;
+    initialSearch?: string;
+    initialTypes?: PokemonType[];
 }
 
-export function usePokemonList({ initialList, initialSort = "id-asc" }: UsePokemonListOption) {
-    const [searchQuery, setSearchQuery] = useState("");
-    const [selectedTypes, setSelectedTypes] = useState<PokemonType[]>([]);
+export function usePokemonList({
+    initialList,
+    initialSort = "id-asc",
+    initialSearch = "",
+    initialTypes = [],
+}: UsePokemonListOption) {
+    const [searchQuery, setSearchQuery] = useState(initialSearch);
+    const [selectedTypes, setSelectedTypes] = useState<PokemonType[]>(initialTypes);
     const [sortBy, setSortBy] = useState<SortOption>(initialSort);
 
     const toggleType = useCallback((type: PokemonType) => {

@@ -1,55 +1,30 @@
 import Image from "next/image";
-import { SearchBar } from "./SearchBar";
-import { Moon, Sun } from "lucide-react";
+import Link from "next/link";
+import ThemeToggle from "./ThemeToggle";
 
-interface HeaderProps {
-    searchValue: string;
-    onSearchChange: (value: string) => void;
-    isDark: boolean;
-    onToggleTheme: () => void;
-}
+export default function Header() {
+  return (
+    <header className="sticky top-0 z-50 h-15 bg-bg-elevated/80 backdrop-blur-md border-b border-border px-4 md:px-8 transition-colors duration-300">
+      <div className="max-w-7xl h-full mx-auto flex items-center justify-between gap-4">
+        <Link
+          href="/"
+          aria-label="Back to the Pokédex"
+          className="flex items-center gap-3 group"
+        >
+          <Image
+            src="/logo_pokedex.png"
+            alt="Pokédex Logo"
+            width={32}
+            height={32}
+            className="w-8 h-8 object-contain transition-transform duration-300 group-hover:rotate-12"
+          />
+          <h1 className="font-display font-bold text-xl md:text-2xl text-text-primary tracking-tight">
+            Pokédex
+          </h1>
+        </Link>
 
-export default function Header({ searchValue, onSearchChange, isDark, onToggleTheme }: HeaderProps) {
-
-    return (
-        <header className="sticky top-0 z-50 bg-bg-elevated/80 backdrop-blur-md border-b border-border px-4 md:px-8 py-3 transition-colors duration-300">
-            <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-                <div className="flex items-center gap-3 fixed left-8">
-                    <Image
-                        src="/logo_pokedex.png"
-                        alt="Pokédex Logo"
-                        width={32}
-                        height={32}
-                        className="w-8 h-8 object-contain"
-                    />
-                    <div className="flex flex-col">
-                        <div className="flex items-center gap-2">
-                            <h1 className="font-display font-bold text-xl md:text-2xl text-text-primary tracking-tight">
-                                Pokédex
-                            </h1>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="flex-1 max-w-md mx-2">
-                    <SearchBar value={searchValue} onChange={onSearchChange} />
-                </div>
-
-                <div className="flex items-center gap-4 fixed right-15">
-                    <button
-                        type="button"
-                        onClick={onToggleTheme}
-                        aria-label="Changer de thème"
-                        className="p-2.5 rounded-full border border-border bg-surface hover:bg-surface-hover text-text-secondary hover:text-text-primary transition-all duration-200 active:scale-95"
-                    >
-                        {isDark ? (
-                            <Moon className="w-4 h-4 text-text-secondary" />
-                        ) : (
-                            <Sun className="w-4 h-4 text-amber-400" />
-                        )}
-                    </button>
-                </div>
-            </div>
-        </header>
-    );
+        <ThemeToggle />
+      </div>
+    </header>
+  );
 }
