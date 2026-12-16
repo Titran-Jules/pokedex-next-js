@@ -20,7 +20,7 @@ export default function QuickStats({ height, weight, baseExp, statTotal }: Quick
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-3 w-full mb-6">
+    <div className="grid grid-cols-2 gap-3 w-full">
       {stats.map((item) => (
         <div
           key={item.label}

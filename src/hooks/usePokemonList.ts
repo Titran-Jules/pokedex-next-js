@@ -67,6 +67,7 @@ export function usePokemonList({
         searchQuery,
         setSearchQuery,
         selectedTypes,
+        setSelectedTypes,
         toggleType,
         resetTypes,
         sortBy,

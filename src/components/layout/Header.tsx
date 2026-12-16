@@ -18,9 +18,9 @@ export default function Header() {
             height={32}
             className="w-8 h-8 object-contain transition-transform duration-300 group-hover:rotate-12"
           />
-          <h1 className="font-display font-bold text-xl md:text-2xl text-text-primary tracking-tight">
+          <span className="font-display font-bold text-xl md:text-2xl text-text-primary tracking-tight">
             Pokédex
-          </h1>
+          </span>
         </Link>
 
         <ThemeToggle />
