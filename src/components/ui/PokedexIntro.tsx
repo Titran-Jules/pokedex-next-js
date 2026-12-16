@@ -1,11 +1,14 @@
-import { useState, useEffect } from "react";
-import { Power } from "lucide-react";
+"use client";
 
-interface PokedexIntroProps {
-  onComplete?: () => void;
+import { useEffect, useState } from "react";
+import { Power } from "lucide-react";
+import { usePokedexIntro } from "@/hooks/usePokedexIntro";
+
+interface PokedexIntroOverlayProps {
+  onComplete: () => void;
 }
 
-export default function PokedexIntro({ onComplete }: PokedexIntroProps) {
+function PokedexIntroOverlay({ onComplete }: PokedexIntroOverlayProps) {
   const [isReady, setIsReady] = useState(false);
   const [isOpening, setIsOpening] = useState(false);
 
@@ -19,10 +22,11 @@ export default function PokedexIntro({ onComplete }: PokedexIntroProps) {
 
   const handleOpen = () => {
     if (isOpening) return;
+
     setIsOpening(true);
 
     setTimeout(() => {
-      onComplete?.();
+      onComplete();
     }, 650);
   };
 
@@ -70,7 +74,6 @@ export default function PokedexIntro({ onComplete }: PokedexIntroProps) {
             rx="48"
             fill="url(#red-gradient)"
           />
-
 
           <path
             d="M 10 190 L 160 190 C 180 190 190 205 205 205 L 270 205 L 270 240 C 270 255 255 270 240 270 L 40 270 C 25 270 10 255 10 240 Z"
@@ -168,4 +171,12 @@ export default function PokedexIntro({ onComplete }: PokedexIntroProps) {
       </div>
     </div>
   );
+}
+
+export default function PokedexIntro() {
+  const { hasSeenIntro, markIntroAsSeen } = usePokedexIntro();
+
+  if (hasSeenIntro) return null;
+
+  return <PokedexIntroOverlay onComplete={markIntroAsSeen} />;
 }

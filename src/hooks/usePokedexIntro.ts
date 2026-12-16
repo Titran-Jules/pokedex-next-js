@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useSyncExternalStore } from "react";
 
 const STORAGE_KEY = "pokedex-intro-seen";
