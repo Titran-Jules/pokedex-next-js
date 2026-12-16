@@ -6,25 +6,30 @@ A retro-inspired Pokédex built with Next.js, React, TypeScript, and Tailwind CS
 
 ## Features
 
-- Animated Pokédex boot screen
+- Animated Pokédex boot screen shown once per session
 - Grid of the original 151 Pokémon
-- Real-time search by name or Pokédex number
+- Debounced search by name or Pokédex number
 - Multi-select type filter
-- Detail panel with:
-  - Official artwork and Pokédex entry
-  - Height, weight, base XP, and total stats
+- Filters synced with the URL (`/?q=char&types=fire`), so views are shareable and restored on back navigation
+- Server-filtered grid with small client islands for filters, intro screen, and theme toggle
+- Dedicated Pokémon detail pages at `/pokemons/[slug]` with:
+  - Immersive type-colored hero and official artwork
+  - Pokédex entry and quick facts (height, weight, base XP, total stats)
   - Stat radar chart and stat bars
-  - Abilities, weaknesses, and evolution chain
-- Previous/next Pokémon navigation
-- Light and dark themes persisted in `localStorage`
-- Responsive grid layout
+  - Abilities, weaknesses, and a clickable evolution chain
+  - Previous/next Pokémon navigation
+- All 151 detail pages statically generated with per-Pokémon metadata
+- `/pokemons` redirects to `/`
+- Not-found page for unknown Pokémon slugs
+- Shared header and light/dark theme toggle persisted in `localStorage`
+- Responsive layout
 - Optimized images via `next/image`
 
 ## Tech Stack
 
 | Technology | Usage |
 | --- | --- |
-| [Next.js 16](https://nextjs.org/) | App Router, static prerendering, image optimization |
+| [Next.js 16](https://nextjs.org/) | App Router, static prerendering, metadata, image optimization |
 | [React 19](https://react.dev/) | UI and client-side interactions |
 | [TypeScript](https://www.typescriptlang.org/) | Type-safe components and data models |
 | [Tailwind CSS 4](https://tailwindcss.com/) | Styling and theming |
@@ -62,29 +67,39 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 ```text
 src/
 ├── app/
-│   ├── globals.css          # Tailwind import, theme tokens, animations
-│   ├── layout.tsx           # Root layout and metadata
-│   └── page.tsx             # Server page, statically imports Pokédex data
+│   ├── globals.css              # Tailwind import, theme tokens, animations
+│   ├── layout.tsx               # Root layout, shared header, metadata
+│   ├── page.tsx                 # Home list, reads URL search params
+│   └── pokemons/
+│       ├── page.tsx             # Redirects to /
+│       └── [slug]/
+│           ├── page.tsx         # Static detail page and metadata
+│           └── not-found.tsx    # Unknown Pokémon not-found page
 ├── components/
-│   ├── PokedexShell.tsx     # Client-side application shell
-│   ├── layout/              # Header, search bar, type filter
-│   ├── pokemon-grid/        # Pokémon grid and cards
-│   ├── pokemon-detail/      # Detail panel and stat/evolution sections
-│   └── ui/                  # Intro screen, Pokéball, type badge/icon
+│   ├── PokedexExplorer.tsx      # Server-rendered filters and Pokémon grid
+│   ├── layout/                  # Header, PokedexFilters island, search bar, type filter, theme toggle
+│   ├── pokemon-grid/            # Pokémon grid, cards, and loading skeleton
+│   ├── pokemon-detail/          # Detail page, navigation, stats, evolution chain
+│   └── ui/                      # Intro screen, Pokéball, type badge/icon
 ├── data/
-│   ├── pokedex.json         # Committed Pokémon dataset
-│   ├── pokedex.ts           # Script that generates the dataset from PokeAPI
-│   ├── pokemon-type.ts      # Pokémon type list and type definition
-│   └── pokemon-type-meta.ts # Type labels and Tailwind class mappings
+│   ├── pokedex.json             # Committed Pokémon dataset
+│   ├── pokedex.ts               # Script that generates the dataset from PokeAPI
+│   ├── pokemon-type.ts          # Pokémon type list and type definition
+│   └── pokemon-type-meta.ts     # Type labels, active styles, and hero gradients
 ├── hooks/
-│   ├── usePokemonList.ts    # Search, filtering, and sorting
-│   ├── useSelectedPokemon.ts # Selection and previous/next navigation
-│   └── useTheme.ts          # Light/dark theme with persistence
+│   ├── usePokedexIntro.ts       # One-time session intro state
+│   └── useTheme.ts              # Light/dark theme with persistence
+├── lib/
+│   ├── pokedex-filters.ts       # URL parsing, filtering, and filter URL builder
+│   ├── pokedex.ts               # Slug lookup, neighbors, evolution resolution
+│   └── pokemon-slug.ts          # Pokémon name to URL slug helper
 └── types/
-    └── pokemon.ts           # Pokémon domain types
+    └── pokemon.ts               # Pokémon domain types
 ```
 
-The home page is a Server Component that imports `pokedex.json` at build time and passes the data to `PokedexShell`, a Client Component that handles search, filtering, selection, and theming.
+The home page is a Server Component that reads `q` and `types` from `searchParams`, validates and filters `pokedex.json` on the server, and renders the filtered grid. `PokedexFilters` is the client island for the search input and type chips: it updates the UI optimistically, debounces search changes, and calls `router.replace` with `scroll: false`, so filtered views remain shareable and survive back navigation. The grid and cards stay server-rendered, while the intro screen and theme toggle are separate client components. The intro screen is tracked in `sessionStorage` and does not replay during the same session.
+
+Each Pokémon is statically generated at `/pokemons/[slug]` via `generateStaticParams`, with per-Pokémon metadata from `generateMetadata`. Unknown slugs call `notFound()`. The root layout renders the shared header and theme toggle across the home list and detail pages.
 
 ## Data
 
@@ -108,7 +123,7 @@ The generation script fetches data sequentially from PokeAPI and may take a whil
 
 ## Theming
 
-The interface uses CSS custom properties for colors in `src/app/globals.css`. The theme is controlled by `useTheme`, which:
+The interface uses CSS custom properties for colors in `src/app/globals.css`. The theme is controlled by `useTheme` and toggled from the shared header, which:
 
 - Stores the selected theme in `localStorage`
 - Toggles the `dark` class on the `<html>` element
@@ -124,7 +139,7 @@ npm run build
 
 ## Deployment
 
-The project can be deployed to [Vercel](https://vercel.com/) or any platform that supports Next.js. The home page is prerendered as static content, and Pokémon artwork is optimized through the Next.js Image Optimization API.
+The project can be deployed to [Vercel](https://vercel.com/) or any platform that supports Next.js. The home page and all 151 Pokémon detail pages are prerendered with the App Router, and Pokémon artwork is optimized through the Next.js Image Optimization API.
 
 ```bash
 npm run build

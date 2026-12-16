@@ -46,7 +46,7 @@ export default function TypeFilterBar({ selectedTypes = [], onToggleType, onRese
               aria-pressed={isActive}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-medium transition-all duration-200 capitalize ${
                 isActive
-                  ? `bg-type-${type}/20 border-type-${type} text-type-${type} shadow-sm`
+                  ? `${meta.activeClass} shadow-sm`
                   : INACTIVE_CLASS
               }`}
             >
