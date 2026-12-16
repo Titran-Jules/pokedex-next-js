@@ -53,9 +53,9 @@ export default function DetailHeader({ id, name, imageUrl, types = [] }: DetailH
         />
       </div>
 
-      <h2 className="font-display font-extrabold text-3xl text-text-primary capitalize tracking-wide mt-2 mb-3">
+      <h1 className="font-display font-extrabold text-3xl md:text-4xl text-text-primary capitalize tracking-wide mt-2 mb-3">
         {name}
-      </h2>
+      </h1>
 
       <div className="flex items-center justify-center gap-2">
         {types.map((type) => (

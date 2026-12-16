@@ -1,75 +1,78 @@
 import Image from "next/image";
+import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import type { EvolutionStep, Pokemon } from "../../types/pokemon";
+import type { ResolvedEvolution } from "@/lib/pokedex";
+import { pokemonSlug } from "@/lib/pokemon-slug";
 
 interface EvolutionChainProps {
-  evolutionChain?: EvolutionStep[];
-  allPokemon?: Pokemon[];
-  onSelectPokemon?: (id: number) => void;
+  evolutions?: ResolvedEvolution[];
+  currentPokemonId: number;
 }
 
-type ResolvedEvolution = Pokemon & { levelRequired: number | null };
-
 export default function EvolutionChain({
-  evolutionChain = [],
-  allPokemon = [],
-  onSelectPokemon,
+  evolutions = [],
+  currentPokemonId,
 }: EvolutionChainProps) {
-  if (!evolutionChain || evolutionChain.length === 0) return null;
-
-  const resolvedEvolutions = evolutionChain
-    .map((item): ResolvedEvolution | null => {
-      const foundPokemon = allPokemon.find((p) => p.id === item.pokemonId);
-      if (!foundPokemon) return null;
-      return {
-        ...foundPokemon,
-        levelRequired: item.levelRequired,
-      };
-    })
-    .filter((evo): evo is ResolvedEvolution => evo !== null);
-
-  if (resolvedEvolutions.length === 0) return null;
+  if (evolutions.length === 0) return null;
 
   return (
-    <div className="w-full mt-6">
+    <div className="w-full bg-surface p-4 rounded-md border border-border">
       <span className="font-pixel text-[9px] text-text-muted tracking-wider uppercase block mb-3">
         EVOLUTIONS
       </span>
 
-      <div className="flex items-center justify-between gap-2 bg-surface p-3 rounded-(--radius-sm) border border-border overflow-x-auto">
-        {resolvedEvolutions.map((evo, index) => (
-          <div key={evo.id} className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => onSelectPokemon?.(evo.id)}
-              className="flex flex-col items-center group cursor-pointer"
-            >
-              <div className="w-12 h-12 p-1 bg-bg-elevated rounded-full border border-border group-hover:border-brand transition-colors flex items-center justify-center">
-                <Image
-                  src={evo.imageUrl}
-                  alt={evo.name}
-                  width={48}
-                  height={48}
-                  className="max-w-full max-h-full object-contain"
-                />
-              </div>
-              
-              <span className="text-[10px] font-display font-semibold text-text-primary capitalize mt-1 group-hover:text-brand">
-                {evo.name}
-              </span>
+      <div className="flex items-center justify-between gap-2 bg-surface-hover p-3 rounded-(--radius-sm) border border-border overflow-x-auto">
+        {evolutions.map((evo, index) => {
+          const isCurrent = evo.pokemon.id === currentPokemonId;
 
-              {evo.levelRequired && (
-                <span className="text-[8px] text-text-muted">
-                  Niv. {evo.levelRequired}
+          return (
+            <div key={evo.pokemon.id} className="flex items-center gap-2 shrink-0">
+              <Link
+                href={`/pokemons/${pokemonSlug(evo.pokemon.name)}`}
+                aria-current={isCurrent ? "page" : undefined}
+                className={`flex flex-col items-center group rounded-md px-1 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                  isCurrent ? "pointer-events-none" : ""
+                }`}
+              >
+                <div
+                  className={`w-12 h-12 p-1 rounded-full border flex items-center justify-center transition-colors ${
+                    isCurrent
+                      ? "bg-brand/15 border-brand"
+                      : "bg-bg-elevated border-border group-hover:border-brand"
+                  }`}
+                >
+                  <Image
+                    src={evo.pokemon.imageUrl}
+                    alt={evo.pokemon.name}
+                    width={48}
+                    height={48}
+                    className="max-w-full max-h-full object-contain"
+                  />
+                </div>
+
+                <span
+                  className={`text-[10px] font-display font-semibold capitalize mt-1 transition-colors ${
+                    isCurrent
+                      ? "text-brand"
+                      : "text-text-primary group-hover:text-brand"
+                  }`}
+                >
+                  {evo.pokemon.name}
                 </span>
-              )}
-            </button>
 
-            {index < resolvedEvolutions.length - 1 && (
-              <ChevronRight className="w-4 h-4 text-text-muted shrink-0" />
-            )}
-          </div>
-        ))}
+                {evo.levelRequired !== null && (
+                  <span className="text-[8px] text-text-muted">
+                    Lv. {evo.levelRequired}
+                  </span>
+                )}
+              </Link>
+
+              {index < evolutions.length - 1 && (
+                <ChevronRight className="w-4 h-4 text-text-muted shrink-0" />
+              )}
+            </div>
+          );
+        })}
       </div>
     </div>
   );
