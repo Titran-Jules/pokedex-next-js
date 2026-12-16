@@ -8,9 +8,10 @@ A retro-inspired Pokédex built with Next.js, React, TypeScript, and Tailwind CS
 
 - Animated Pokédex boot screen shown once per session
 - Grid of the original 151 Pokémon
-- Real-time search by name or Pokédex number
+- Debounced search by name or Pokédex number
 - Multi-select type filter
 - Filters synced with the URL (`/?q=char&types=fire`), so views are shareable and restored on back navigation
+- Server-filtered grid with small client islands for filters, intro screen, and theme toggle
 - Dedicated Pokémon detail pages at `/pokemons/[slug]` with:
   - Immersive type-colored hero and official artwork
   - Pokédex entry and quick facts (height, weight, base XP, total stats)
@@ -75,8 +76,8 @@ src/
 │           ├── page.tsx         # Static detail page and metadata
 │           └── not-found.tsx    # Unknown Pokémon not-found page
 ├── components/
-│   ├── PokedexExplorer.tsx      # Client-side search and filter state
-│   ├── layout/                  # Header, search bar, type filter, theme toggle
+│   ├── PokedexExplorer.tsx      # Server-rendered filters and Pokémon grid
+│   ├── layout/                  # Header, PokedexFilters island, search bar, type filter, theme toggle
 │   ├── pokemon-grid/            # Pokémon grid, cards, and loading skeleton
 │   ├── pokemon-detail/          # Detail page, navigation, stats, evolution chain
 │   └── ui/                      # Intro screen, Pokéball, type badge/icon
@@ -87,16 +88,16 @@ src/
 │   └── pokemon-type-meta.ts     # Type labels, active styles, and hero gradients
 ├── hooks/
 │   ├── usePokedexIntro.ts       # One-time session intro state
-│   ├── usePokemonList.ts        # Search, filtering, and sorting
 │   └── useTheme.ts              # Light/dark theme with persistence
 ├── lib/
+│   ├── pokedex-filters.ts       # URL parsing, filtering, and filter URL builder
 │   ├── pokedex.ts               # Slug lookup, neighbors, evolution resolution
 │   └── pokemon-slug.ts          # Pokémon name to URL slug helper
 └── types/
     └── pokemon.ts               # Pokémon domain types
 ```
 
-The home page is a Server Component that reads `q` and `types` from `searchParams`, imports `pokedex.json` at build time, and passes the initial values to `PokedexExplorer`. Filter changes update the URL on the client with `window.history.replaceState`, so no server roundtrip is needed per keystroke while filtered views remain shareable and survive back navigation. The intro screen is tracked in `sessionStorage` and does not replay during the same session.
+The home page is a Server Component that reads `q` and `types` from `searchParams`, validates and filters `pokedex.json` on the server, and renders the filtered grid. `PokedexFilters` is the client island for the search input and type chips: it updates the UI optimistically, debounces search changes, and calls `router.replace` with `scroll: false`, so filtered views remain shareable and survive back navigation. The grid and cards stay server-rendered, while the intro screen and theme toggle are separate client components. The intro screen is tracked in `sessionStorage` and does not replay during the same session.
 
 Each Pokémon is statically generated at `/pokemons/[slug]` via `generateStaticParams`, with per-Pokémon metadata from `generateMetadata`. Unknown slugs call `notFound()`. The root layout renders the shared header and theme toggle across the home list and detail pages.
 

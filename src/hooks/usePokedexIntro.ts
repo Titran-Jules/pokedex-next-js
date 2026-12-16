@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useSyncExternalStore } from "react";
 
 const STORAGE_KEY = "pokedex-intro-seen";
@@ -13,6 +11,14 @@ function subscribe(callback: () => void) {
     window.removeEventListener("storage", callback);
     window.removeEventListener(CHANGE_EVENT, callback);
   };
+}
+
+function persistIntroSeen() {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, "1");
+  } catch {
+    return;
+  }
 }
 
 function getSnapshot() {
@@ -35,12 +41,7 @@ export function usePokedexIntro() {
   );
 
   const markIntroAsSeen = useCallback(() => {
-    try {
-      sessionStorage.setItem(STORAGE_KEY, "1");
-    } catch {
-      // Ignore storage failures: the snapshot still reports the intro as seen.
-    }
-
+    persistIntroSeen();
     window.dispatchEvent(new Event(CHANGE_EVENT));
   }, []);
 
